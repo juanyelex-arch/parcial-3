@@ -1,0 +1,91 @@
+def inicializar_grupo():
+    # Inicializamos un grupo típico de 4 equipos
+    equipos = ["Colombia", "Argentina", "Alemania", "Japón"]
+    grupo = {}
+    for equipo in equipos:
+        grupo[equipo] = {"PJ": 0, "PG": 0, "PE": 0, "PP": 0, "GF": 0, "GC": 0, "DG": 0, "Pts": 0}
+    return grupo
+
+def registrar_partido(grupo):
+    print("\n--- Registrar Nuevo Partido ---")
+    eq1 = input("Nombre del Equipo 1: ").strip().capitalize()
+    eq2 = input("Nombre del Equipo 2: ").strip().capitalize()
+    
+    if eq1 not in grupo or eq2 not in grupo:
+        print("❌ Uno o ambos equipos no pertenecen a este grupo.")
+        return
+    
+    if eq1 == eq2:
+        print("❌ Un equipo no puede jugar contra sí mismo.")
+        return
+
+    try:
+        goles1 = int(input(f"Goles de {eq1}: "))
+        goles2 = int(input(f"Goles de {eq2}: "))
+    except ValueError:
+        print("❌ Los goles deben ser números enteros.")
+        return
+
+    # Actualizar partidos jugados y goles
+    grupo[eq1]["PJ"] += 1
+    grupo[eq2]["PJ"] += 1
+    grupo[eq1]["GF"] += goles1
+    grupo[eq1]["GC"] += goles2
+    grupo[eq2]["GF"] += goles2
+    grupo[eq2]["GC"] += goles1
+    
+    # Calcular e ingresar Diferencia de Goles
+    grupo[eq1]["DG"] = grupo[eq1]["GF"] - grupo[eq1]["GC"]
+    grupo[eq2]["DG"] = grupo[eq2]["GF"] - grupo[eq2]["GC"]
+
+    # Calcular Puntos, Victorias, Empates y Derrotas
+    if goles1 > goles2:
+        grupo[eq1]["PG"] += 1
+        grupo[eq1]["Pts"] += 3
+        grupo[eq2]["PP"] += 1
+    elif goles2 > goles1:
+        grupo[eq2]["PG"] += 1
+        grupo[eq2]["Pts"] += 3
+        grupo[eq1]["PP"] += 1
+    else:
+        grupo[eq1]["PE"] += 1
+        grupo[eq2]["PE"] += 1
+        grupo[eq1]["Pts"] += 1
+        grupo[eq2]["Pts"] += 1
+
+    print("⚽ ¡Partido registrado con éxito!")
+
+def mostrar_tabla(grupo):
+    # Ordenar por Puntos, luego Diferencia de Goles (DG), luego Goles a Favor (GF)
+    tabla_ordenada = sorted(grupo.items(), key=lambda x: (x[1]["Pts"], x[1]["DG"], x[1]["GF"]), reverse=True)
+    
+    print("\n=========================================================")
+    print(f"{'POS':<4}{'EQUIPO':<12}{'PJ':<4}{'PG':<4}{'PE':<4}{'PP':<4}{'GF':<4}{'GC':<4}{'DG':<4}{'PTS':<4}")
+    print("=========================================================")
+    
+    for pos, (equipo, datos) in enumerate(tabla_ordenada, 1):
+        print(f"{pos:<4}{equipo:<12}{datos['PJ']:<4}{datos['PG']:<4}{datos['PE']:<4}{datos['PP']:<4}{datos['GF']:<4}{datos['GC']:<4}{datos['DG']:<+4}{datos['Pts']:<4}")
+    print("=========================================================\n")
+
+def menu_principal():
+    grupo = inicializar_grupo()
+    while True:
+        print("🏆 GESTOR DE GRUPOS - MUNDIAL 🏆")
+        print("1. Registrar partido")
+        print("2. Ver tabla de posiciones")
+        print("3. Salir")
+        
+        opcion = input("Selecciona una opción (1-3): ").strip()
+        
+        if opcion == "1":
+            registrar_partido(grupo)
+        elif opcion == "2":
+            mostrar_tabla(grupo)
+        elif opcion == "3":
+            print("¡Gracias por usar el gestor del Mundial! Nos vemos en la final.")
+            break
+        else:
+            print("❌ Opción inválida. Intenta de nuevo.")
+
+if __name__ == "__main__":
+    menu_principal()
